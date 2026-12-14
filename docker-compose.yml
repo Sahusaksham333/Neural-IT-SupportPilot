@@ -1,0 +1,26 @@
+services:
+  supportpilot-api:
+    build: .
+    container_name: supportpilot-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - SUPPORTPILOT_OLLAMA_URL=http://host.docker.internal:11434
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./knowledge_base:/app/knowledge_base
+    restart: unless-stopped
+
+  supportpilot-dashboard:
+    build: .
+    container_name: supportpilot-dashboard
+    command: ["streamlit", "run", "app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      - SUPPORTPILOT_API_URL=http://supportpilot-api:8000
+    depends_on:
+      - supportpilot-api
+    restart: unless-stopped

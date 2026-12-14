@@ -1,0 +1,85 @@
+                                 precision    recall  f1-score   support
+
+           Billing and Payments       0.77      0.71      0.74       279
+               Customer Service       0.34      0.32      0.33       427
+                General Inquiry       0.00      0.00      0.00        40
+                Human Resources       0.67      0.03      0.07        58
+                     IT Support       0.31      0.19      0.24       343
+                Product Support       0.38      0.39      0.39       525
+          Returns and Exchanges       0.62      0.17      0.26       144
+            Sales and Pre-Sales       0.40      0.13      0.20        92
+Service Outages and Maintenance       0.64      0.68      0.66       115
+              Technical Support       0.47      0.71      0.57       836
+
+                       accuracy                           0.46      2859
+                      macro avg       0.46      0.33      0.34      2859
+                   weighted avg       0.45      0.46      0.43      2859
+
+
+Saved model to: S:\SupportPilot\artifacts\queue
+
+Held-out test results:
+              precision    recall  f1-score   support
+
+        high       0.56      0.58      0.57      1118
+         low       0.40      0.08      0.14       589
+      medium       0.44      0.62      0.52      1152
+
+    accuracy                           0.49      2859
+   macro avg       0.47      0.42      0.41      2859
+weighted avg       0.48      0.49      0.46      2859
+
+
+Saved model to: S:\SupportPilot\artifacts\priority
+
+Held-out test results:
+              precision    recall  f1-score   support
+
+      Change       0.97      0.98      0.98       292
+    Incident       0.79      0.82      0.81      1147
+     Problem       0.63      0.58      0.61       601
+     Request       0.99      0.99      0.99       819
+
+    accuracy                           0.84      2859
+   macro avg       0.85      0.84      0.85      2859
+weighted avg       0.83      0.84      0.83      2859
+
+
+Saved model to: S:\SupportPilot\artifacts\type
+
+{'eval_loss': 0.14845970273017883, 'eval_top3_hit_rate': 0.9891151685393258, 'eval_top3_overlap_ratio': 0.6258414426163723, 'eval_runtime': 7.1345, 'eval_samples_per_second': 400.726, 'eval_steps_per_second': 100.217, 'epoch': 3.0}
+{'train_runtime': 1372.2438, 'train_samples_per_second': 49.996, 'train_steps_per_second': 3.126, 'train_loss': 0.1823854982158243, 'epoch': 3.0}                                    
+100%|█████████████████████████████████████████████████| 4290/4290 [22:52<00:00,  3.13it/s]
+100%|███████████████████████████████████████████████████| 715/715 [00:07<00:00, 99.52it/s]
+Held-out test metrics: {
+  "top3_hit_rate": 0.9912311469659768,
+  "top3_overlap_ratio": 0.630024135224065
+}
+Saved tag classifier to: S:\SupportPilot\artifacts\tags
+(.venv) PS S:\SupportPilot> 
+(.venv) PS S:\SupportPilot> # Optional: TextCNN queue benchmark (-> artifacts/textcnn_queue)
+(.venv) PS S:\SupportPilot> python training/train_textcnn.py --target queue --epochs 4 --batch-size 32
+epoch=1 loss=1.9350 val_accuracy=0.4001 val_macro_f1=0.2331
+epoch=2 loss=1.7321 val_accuracy=0.4197 val_macro_f1=0.2864
+epoch=3 loss=1.5590 val_accuracy=0.4432 val_macro_f1=0.3621
+epoch=4 loss=1.3194 val_accuracy=0.4484 val_macro_f1=0.3716
+
+Held-out test report:
+                                 precision    recall  f1-score   support
+
+           Billing and Payments       0.79      0.72      0.75       279
+               Customer Service       0.55      0.12      0.20       427
+                General Inquiry       0.35      0.23      0.27        40
+                Human Resources       0.83      0.17      0.29        58
+                     IT Support       0.56      0.14      0.22       343
+                Product Support       0.30      0.62      0.40       525
+          Returns and Exchanges       0.92      0.15      0.26       144
+            Sales and Pre-Sales       0.41      0.08      0.13        92
+Service Outages and Maintenance       0.69      0.69      0.69       115
+              Technical Support       0.46      0.63      0.53       836
+
+                       accuracy                           0.45      2859
+                      macro avg       0.59      0.35      0.37      2859
+                   weighted avg       0.52      0.45      0.41      2859
+
+Saved TextCNN model: S:\SupportPilot\artifacts\textcnn_queue

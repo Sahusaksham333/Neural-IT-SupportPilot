@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SupportPilot multilingual AI ticket classification and resolution workspace" />
+  <title>SupportPilot | IT Support Desk</title>
+  <link rel="stylesheet" href="style.css?v=midnight-cobalt-v6" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="../" aria-label="Return to SupportPilot role selection" title="Back to role selection">
+        <span class="brand-mark">✦</span>
+        <span><strong>SupportPilot</strong><small>IT SERVICE DESK</small></span>
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="tickets"><span class="nav-icon">▤</span> All tickets <span class="nav-count" id="navTicketCount">0</span></button>
+        <button class="nav-item" data-view="create"><span class="nav-icon">＋</span> Create ticket</button>
+      </nav>
+
+      <div class="nav-label tools-label">MANAGE</div>
+      <div class="nav">
+        <button class="nav-item" data-view="priority"><span class="nav-icon">⚑</span> Priority queue</button>
+          <button class="nav-item" data-view="models"><span class="nav-icon">◈</span> Model performance</button>
+          <button class="nav-item" data-view="integrations"><span class="nav-icon">⇄</span> Integrations &amp; Agents</button>
+          <button class="nav-item" data-view="escalations"><span class="nav-icon">△</span> Escalations &amp; Logs</button>
+          <button class="nav-item" data-view="analytics"><span class="nav-icon">◔</span> Analytics &amp; SLA</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-icon">✧</span>
+          <strong>SupportPilot AI</strong>
+          <p>Trained-model ticket triage</p>
+          <span class="status-dot"></span><small>Local API workspace</small>
+        </div>
+        <div class="profile">
+          <div class="avatar">SP</div>
+          <div><strong>Support Admin</strong><small>IT Operations</small></div>
+          <span class="profile-menu">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumbs">Workspace <span>/</span> <strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-right">
+          <a href="../" class="portal-switch" aria-label="Switch portal">Switch portal</a>
+          <span class="demo-pill" id="apiStatusPill"><span></span> Connecting API…</span>
+          <button class="icon-button" id="clearSearch" title="Clear search" aria-label="Clear search">⌕</button>
+          <div class="top-avatar">SA</div>
+        </div>
+      </header>
+
+      <section class="page-content" id="dashboardView">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">MONDAY, IT OPERATIONS</p>
+            <h1>Good to see you <span class="wave">✦</span></h1>
+            <p class="subheading">Here’s what’s happening with your support tickets today.</p>
+          </div>
+          <button class="primary-button" id="createTicketTop"><span>＋</span> Create ticket</button>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card">
+            <div class="metric-top"><span>Total tickets</span><span class="metric-icon blue">▤</span></div>
+            <div class="metric-value" id="totalMetric">0</div>
+            <div class="metric-foot"><span class="metric-neutral">All submitted tickets</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Open tickets</span><span class="metric-icon purple">◷</span></div>
+            <div class="metric-value" id="openMetric">0</div>
+            <div class="metric-foot"><span class="metric-neutral">Awaiting resolution</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>High priority</span><span class="metric-icon orange">⚑</span></div>
+            <div class="metric-value" id="highMetric">0</div>
+            <div class="metric-foot"><span class="metric-neutral">Needs attention</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Resolved</span><span class="metric-icon green">✓</span></div>
+            <div class="metric-value" id="resolvedMetric">0</div>
+            <div class="metric-foot"><span class="metric-neutral">Marked resolved</span></div>
+          </article>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div><h2>Recent tickets</h2><p>Track and manage incoming IT support requests.</p></div>
+            <button class="text-button" id="viewAllTickets">View all tickets <span>→</span></button>
+          </div>
+          <div class="table-controls">
+            <label class="search-box"><span>⌕</span><input id="ticketSearch" type="search" placeholder="Search tickets..." /></label>
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="all">All statuses</option><option value="Open">Open</option><option value="In Progress">In progress</option><option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>TICKET</th><th>SUBJECT</th><th>CATEGORY</th><th>PRIORITY</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead>
+              <tbody id="ticketTableBody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="emptyState"><div class="empty-icon">▤</div><strong>No tickets found</strong><p>Create a ticket or change your search filters.</p><button class="secondary-button" id="emptyCreateButton">Create a ticket</button></div>
+          </div>
+          <div class="table-footer"><span id="tableSummary">Showing 0 tickets</span><span class="prototype-note">Persisted in local SQLite</span></div>
+        </section>
+
+        <div class="bottom-grid">
+          <section class="panel category-panel">
+            <div class="panel-heading"><div><h2>Tickets by category</h2><p>Distribution of submitted requests.</p></div></div>
+            <div id="categoryBars" class="category-bars"></div>
+          </section>
+          <section class="panel workflow-panel">
+            <div class="panel-heading">
+              <div><h2>Project Milestones &amp; Status</h2><p>End-to-end delivery tracker across all 4 milestones</p></div>
+              <span class="milestone-summary-pill">4 / 4 Completed</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-number">M1</span><span class="step-check">✓</span>
+              <div class="milestone-info"><strong>Ticket Processing &amp; Classification</strong><small>Web &amp; email intake, XLM-RoBERTa queue/type classification, severity &amp; priority scoring</small></div>
+              <span class="milestone-badge done">Completed</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-number">M2</span><span class="step-check">✓</span>
+              <div class="milestone-info"><strong>Knowledge Retrieval &amp; RAG Resolution</strong><small>300-FAQ ChromaDB semantic index &amp; source-grounded Ollama troubleshooting drafts</small></div>
+              <span class="milestone-badge done">Completed</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-number">M3</span><span class="step-check">✓</span>
+              <div class="milestone-info"><strong>Multi-Agent Workflows &amp; Integrations</strong><small>4-agent orchestrator, Jira Cloud REST v3 + webhook sync &amp; HTML SMTP automation</small></div>
+              <span class="milestone-badge done">Completed</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-number">M4</span><span class="step-check">✓</span>
+              <div class="milestone-info"><strong>Dashboard, Escalations &amp; Optimization</strong><small>Real-time operations analytics, escalation queues, activity logs &amp; &lt;5s response SLA</small></div>
+              <span class="milestone-badge done">Completed</span>
+            </div>
+          </section>
+        </div>
+        <p class="disclaimer">Live application · Predictions come from locally saved model artifacts when available. Review uncertain outputs before acting.</p>
+      </section>
+
+      <section class="page-content hidden" id="createView">
+        <div class="page-heading">
+          <div><p class="eyebrow">TICKET INTAKE</p><h1>Create a ticket</h1><p class="subheading">Describe the issue. SupportPilot will classify and score it.</p></div>
+          <button class="secondary-button" id="cancelCreate">← Back to dashboard</button>
+        </div>
+        <div class="form-layout">
+          <form class="panel ticket-form" id="ticketForm">
+            <div class="form-section-title"><span class="form-step">1</span><div><h2>Requester details</h2><p>Who needs help?</p></div></div>
+            <div class="field-grid">
+              <label class="field"><span>Requester name <b>*</b></span><input id="requesterName" name="requesterName" placeholder="e.g. Saksham Sahu" required maxlength="80" /></label>
+              <label class="field"><span>Work email <b>*</b></span><input id="requesterEmail" name="requesterEmail" type="email" placeholder="name@company.com" required maxlength="120" /></label>
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-section-title"><span class="form-step">2</span><div><h2>Issue details</h2><p>Give enough detail to understand the problem.</p></div></div>
+            <label class="field"><span>Ticket subject <b>*</b></span><input id="ticketSubject" name="subject" placeholder="e.g. Unable to connect to office VPN" required minlength="4" maxlength="120" /></label>
+            <label class="field"><span>Description <b>*</b></span><textarea id="ticketDescription" name="description" rows="5" placeholder="What happened? When did it start? Include any error message..." required minlength="10" maxlength="1500"></textarea><small class="field-hint">Minimum 10 characters. Do not include passwords or sensitive data.</small></label>
+            <div class="field-grid">
+              <label class="field"><span>Business impact <b>*</b></span><select id="businessImpact" required><option value="low">Low — one user, minor inconvenience</option><option value="medium" selected>Medium — work is slowed down</option><option value="high">High — critical work is blocked</option><option value="critical">Critical — multiple users or service down</option></select></label>
+              <label class="field"><span>Preferred contact</span><select id="contactMethod"><option>Email</option><option>Phone</option><option>Chat</option></select></label>
+              <label class="field"><span>Ticket language</span><select id="ticketLanguage"><option value="auto" selected>Auto detect</option><option value="en">English</option><option value="de">German</option></select></label>
+            </div>
+            <div class="form-actions"><button type="button" class="secondary-button" id="resetForm">Clear form</button><button type="submit" class="primary-button"><span>✧</span> Submit & classify ticket</button></div>
+          </form>
+          <aside class="side-info">
+            <div class="ai-info-card"><div class="ai-info-icon">✧</div><h3>Smart ticket triage</h3><p>After submission, the backend runs saved classifier artifacts when available and records model confidence for review.</p><div class="info-line"><span>✓</span> Queue and type prediction</div><div class="info-line"><span>✓</span> Model-confidence display</div><div class="info-line"><span>✓</span> Human-reviewed priority triage</div></div>
+            <div class="tip-card"><strong>💡 Tip for better results</strong><p>Describe the actual symptom, the system affected, and who is impacted. Avoid vague descriptions such as “It is not working.”</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page-content hidden" id="ticketsView">
+        <div class="page-heading"><div><p class="eyebrow">WORKSPACE</p><h1>All tickets</h1><p class="subheading">Search, review and update ticket status.</p></div><button class="primary-button" id="createFromTickets">＋ Create ticket</button></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Ticket queue</h2><p>Tickets persisted by the local SupportPilot API.</p></div></div><div class="table-controls"><label class="search-box"><span>⌕</span><input id="allTicketSearch" type="search" placeholder="Search by ID, subject or requester..." /></label><select id="allStatusFilter"><option value="all">All statuses</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></div><div class="table-wrap"><table><thead><tr><th>TICKET</th><th>SUBJECT</th><th>CATEGORY</th><th>PRIORITY</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody id="allTicketTableBody"></tbody></table><div class="empty-state hidden" id="allEmptyState"><div class="empty-icon">▤</div><strong>No tickets found</strong><p>Try another search or create a ticket.</p></div></div><div class="table-footer"><span id="allTableSummary">Showing 0 tickets</span><span class="prototype-note">Persisted in local SQLite</span></div></section>
+      </section>
+
+      <section class="page-content hidden" id="priorityView">
+        <div class="page-heading"><div><p class="eyebrow">TRIAGE</p><h1>Priority queue</h1><p class="subheading">Review tickets that may need faster attention.</p></div><button class="primary-button" id="createFromPriority">＋ Create ticket</button></div>
+        <section class="panel"><div class="panel-heading"><div><h2>High and critical priority</h2><p>Model-assigned High and Critical tickets. Confidence is not a calibrated risk score.</p></div></div><div class="table-wrap"><table><thead><tr><th>TICKET</th><th>SUBJECT</th><th>CATEGORY</th><th>PRIORITY</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody id="priorityTableBody"></tbody></table><div class="empty-state hidden" id="priorityEmptyState"><div class="empty-icon">✓</div><strong>No high-priority tickets</strong><p>New high-priority tickets will appear here.</p></div></div></section>
+      </section>
+      <section class="page-content hidden" id="modelsView">
+        <div class="page-heading">
+          <div><p class="eyebrow">MODEL MONITORING</p><h1>Training performance</h1><p class="subheading">Held-out test scores transcribed from your training logs, with live artifact availability.</p></div>
+          <button class="secondary-button" id="refreshModels">↻ Refresh model status</button>
+        </div>
+        <div class="metric-grid model-metric-grid" id="modelMetricCards">
+          <article class="metric-card"><div class="metric-top"><span>Loading recorded scores</span><span class="metric-icon blue">◈</span></div><div class="metric-value">—</div><div class="metric-foot">Fetching model metrics…</div></article>
+        </div>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Held-out evaluation results</h2><p>Recorded metrics from your supplied logs; artifact status is checked against the configured artifacts directory.</p></div><span class="workflow-tag" id="testSetSize">Test set: 2,859 rows</span></div>
+          <div class="table-wrap"><table class="model-table"><thead><tr><th>TASK</th><th>MODEL</th><th>ACCURACY / PRIMARY SCORE</th><th>MACRO F1</th><th>WEIGHTED F1 / OVERLAP</th><th>LOCAL ARTIFACT</th></tr></thead><tbody id="modelMetricsBody"><tr><td colspan="6">Loading recorded model results…</td></tr></tbody></table></div>
+          <div class="table-footer"><span id="modelMetricsSource">Source: uploaded training logs</span><span class="prototype-note">Historical evaluations, not a live benchmark</span></div>
+        </section>
+        <div class="bottom-grid">
+          <section class="panel category-panel"><div class="panel-heading"><div><h2>Interpretation</h2><p>What these scores indicate</p></div></div><div class="model-insight-list" id="modelInsights"><p>Loading model notes…</p></div></section>
+          <section class="panel workflow-panel"><div class="panel-heading"><div><h2>Artifact checklist</h2><p>The app detects model files at runtime</p></div></div><div class="workflow-step"><span class="step-number">01</span><span class="step-check">✓</span><div><strong>queue / priority / type</strong><small>Hugging Face config, tokenizer, and model weights under artifacts/&lt;target&gt;</small></div></div><div class="workflow-step"><span class="step-number">02</span><span class="step-check">✓</span><div><strong>tags</strong><small>Multi-label XLM-RoBERTa checkpoint under artifacts/tags</small></div></div><div class="workflow-step"><span class="step-number">03</span><span class="step-check">✓</span><div><strong>textcnn_queue</strong><small>textcnn.pt plus tokenizer files under artifacts/textcnn_queue</small></div></div><p class="disclaimer model-artifact-help">If your weights are in your previous project, point SUPPORTPILOT_ARTIFACTS_DIR to that artifacts folder in .env. The displayed scores alone do not include model weights.</p></section>
+        </div>
+        <p class="disclaimer">Scores are taken from the uploaded logs. Queue and priority macro-F1 remain modest; treat these predictions as triage assistance, not autonomous decisions.</p>
+      </section>
+      <section class="page-content hidden" id="integrationsView">
+        <div class="page-heading">
+          <div><p class="eyebrow">MILESTONE 3 · ENTERPRISE AUTOMATION</p><h1>Multi-Agent Workflows &amp; Integrations</h1><p class="subheading">Monitor the 4-agent resolution pipeline, Jira Cloud sync, and SMTP email automation.</p></div>
+          <button class="secondary-button" id="refreshIntegrations">↻ Refresh integrations</button>
+        </div>
+        <div class="metric-grid" id="agentStatusCards">
+          <article class="metric-card"><div class="metric-top"><span>Diagnosis Agent</span><span class="metric-icon blue">◎</span></div><div class="metric-value" style="font-size:18px;">Active</div><div class="metric-foot">Classification, priority &amp; team routing</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Knowledge Retrieval</span><span class="metric-icon purple">⌕</span></div><div class="metric-value" style="font-size:18px;">Active</div><div class="metric-foot">Semantic ChromaDB RAG lookup</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Resolution Agent</span><span class="metric-icon green">✧</span></div><div class="metric-value" style="font-size:18px;">Active</div><div class="metric-foot">Grounded troubleshooting generator</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Escalation Agent</span><span class="metric-icon orange">△</span></div><div class="metric-value" style="font-size:18px;">Standby</div><div class="metric-foot">Confidence validation &amp; Jira/SMTP dispatch</div></article>
+        </div>
+        <div class="bottom-grid" style="margin-bottom:21px;">
+          <section class="panel" id="jiraStatusPanel">
+            <div class="panel-heading"><div><h2>Jira Cloud Integration</h2><p>REST API v3 issue tracking &amp; bi-directional webhook sync</p></div><span class="model-status-chip missing" id="jiraStatusChip">Checking…</span></div>
+            <div class="model-insight-list" id="jiraStatusDetails"><p>Loading Jira configuration…</p></div>
+          </section>
+          <section class="panel" id="smtpStatusPanel">
+            <div class="panel-heading"><div><h2>SMTP Email Automation</h2><p>HTML notifications for intake, resolutions, escalations &amp; status updates</p></div><span class="model-status-chip missing" id="smtpStatusChip">Checking…</span></div>
+            <div class="model-insight-list" id="smtpStatusDetails"><p>Loading SMTP configuration…</p></div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Linked Jira Tickets</h2><p>Issues synchronized between SupportPilot and Jira Cloud</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>TICKET</th><th>SUBJECT</th><th>JIRA KEY</th><th>JIRA STATUS</th><th>WORKFLOW</th><th>ACTION</th></tr></thead><tbody id="jiraTicketsBody"><tr><td colspan="6">No linked Jira tickets yet.</td></tr></tbody></table></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Recent Email Notifications</h2><p>Audit trail of SMTP notifications dispatched by SupportPilot</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>TICKET</th><th>RECIPIENT</th><th>EVENT</th><th>STATUS</th><th>SENT AT</th></tr></thead><tbody id="emailLogsBody"><tr><td colspan="5">No emails sent yet.</td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="page-content hidden" id="escalationsView">
+        <div class="page-heading">
+          <div><p class="eyebrow">MILESTONE 4 · OPERATIONS MONITORING</p><h1>Escalations &amp; Activity Logs</h1><p class="subheading">Track tickets escalated to engineering teams and full multi-agent audit logs.</p></div>
+          <button class="secondary-button" id="refreshEscalations">↻ Refresh logs</button>
+        </div>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Escalation Queue</h2><p>Tickets routed to human teams by the Escalation Agent</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>TICKET</th><th>SUBJECT</th><th>ASSIGNED TEAM</th><th>REASON</th><th>JIRA</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="escalationsBody"><tr><td colspan="6">No escalated tickets recorded.</td></tr></tbody></table></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>System Activity Log</h2><p>Chronological audit trail across agents, engineers, Jira, and SMTP</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>TIME</th><th>TICKET</th><th>PERFORMED BY</th><th>ACTION</th></tr></thead><tbody id="activityLogsBody"><tr><td colspan="4">No activity recorded yet.</td></tr></tbody></table></div>
+        </section>
+      </section>
+      <section class="page-content hidden" id="analyticsView">
+        <div class="page-heading">
+          <div><p class="eyebrow">MILESTONE 4 · DASHBOARD &amp; OPTIMIZATION</p><h1>Support Analytics &amp; Graphical Dashboard</h1><p class="subheading">Interactive visual charts for ticket volume, AI resolution efficiency, priority mix, and SLA compliance.</p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="secondary-button" id="seedDemoBtn">✦ Load Demo Data (35 Tickets)</button>
+            <a class="secondary-button" href="/analytics/export" download="supportpilot_analytics_report.csv" style="text-decoration:none;">⬇ Export CSV</a>
+            <button class="primary-button" id="refreshAnalyticsBtn">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>Tickets Today</span><span class="metric-icon blue">▤</span></div><div class="metric-value" id="m4TodayMetric">0</div><div class="metric-foot" id="m4TotalFoot">Total processed: 0</div></article>
+          <article class="metric-card"><div class="metric-top"><span>AI Resolution Rate</span><span class="metric-icon green">✧</span></div><div class="metric-value" id="m4AiRateMetric">0%</div><div class="metric-foot">Automated first-line drafts</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Avg Response Time</span><span class="metric-icon purple">⏱</span></div><div class="metric-value" id="m4LatencyMetric">0s</div><div class="metric-foot" id="m4SlaFoot">Target SLA: &lt;5.0s</div></article>
+          <article class="metric-card"><div class="metric-top"><span>User Satisfaction</span><span class="metric-icon orange">★</span></div><div class="metric-value" id="m4SatisfactionMetric">—</div><div class="metric-foot" id="m4FeedbackFoot">Target: ≥85% satisfaction</div></article>
+        </div>
+
+        <div class="bottom-grid" style="margin-bottom:21px;">
+          <section class="panel">
+            <div class="panel-heading">
+              <div><h2>7-Day Ticket Volume &amp; Resolution</h2><p>Received vs. Resolved trend across the past week</p></div>
+              <div style="display:flex;gap:12px;font-size:11px;color:#8b9bb4;">
+                <span><b style="color:#2f81f7;">●</b> Received</span>
+                <span><b style="color:#10b981;">●</b> Resolved</span>
+              </div>
+            </div>
+            <div id="m4TrendChart" style="padding:4px 20px 20px;"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Priority &amp; SLA Ring Metrics</h2><p>Live radial gauges for priority mix &amp; optimization KPIs</p></div></div>
+            <div id="m4DonutGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:8px 20px 22px;text-align:center;"></div>
+          </section>
+        </div>
+
+        <div class="bottom-grid" style="margin-bottom:21px;">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Tickets by Queue (Graphical Bar Chart)</h2><p>Volume breakdown across IT support teams</p></div></div>
+            <div id="m4QueueChart" class="category-bars"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Escalation Workflow Funnel</h2><p>Live distribution across the 4 operational stages</p></div><span class="workflow-tag">4 stages</span></div>
+            <div id="m4FunnelList"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Close ticket details">×</button>
+      <p class="eyebrow">TICKET DETAILS</p><h2 id="modalTitle">Ticket</h2><p class="modal-subtitle" id="modalId"></p>
+      <div class="result-grid" id="modalResults"></div>
+      <div class="modal-section"><h3>Issue description</h3><p id="modalDescription"></p></div>
+      <div class="modal-section"><h3>Classification reasoning</h3><p id="modalReasoning"></p></div>
+      <div class="modal-section"><h3>Requester</h3><p id="modalRequester"></p></div>
+      <div class="modal-section"><h3>Predicted tags</h3><div id="modalTags" class="predicted-tags"><span class="model-source-note">No tag predictions available.</span></div></div>
+      <div class="modal-actions"><label class="field status-update"><span>Update status</span><select id="modalStatus"><option>Open</option><option>In Progress</option><option>Resolved</option></select></label><button class="primary-button" id="saveStatus">Save status</button></div>
+      <section class="modal-section hidden" id="resolutionSection">
+        <h3>AI resolution draft <span class="review-label">Human review required</span></h3>
+        <p id="modalResponse" class="response-draft-text"></p>
+        <div id="modalSources" class="source-list"></div>
+      </section>
+      <div class="modal-actions modal-ai-actions"><button class="secondary-button" id="generateResolution">✧ Draft AI response</button><span id="resolutionStatus" class="muted-status"></span></div>
+      <section class="modal-section hidden" id="agentTraceSection">
+        <h3>Multi-agent workflow activity</h3>
+        <div id="modalAgentTrace" class="source-list"></div>
+      </section>
+      <section class="modal-section" id="integrationsModalSection">
+        <h3>Enterprise integrations (Jira &amp; SMTP)</h3>
+        <div id="modalJiraBadge" class="model-source-note" style="margin-bottom:10px;">Not yet pushed to Jira.</div>
+        <div class="modal-actions modal-ai-actions" style="border-top:0;padding-top:4px;flex-wrap:wrap;">
+          <button class="secondary-button" id="modalCreateJira">⇄ Push to Jira</button>
+          <button class="secondary-button hidden" id="modalSyncJira">↻ Sync Jira status</button>
+        </div>
+        <div class="modal-actions modal-ai-actions" style="border-top:0;padding-top:10px;flex-wrap:wrap;">
+          <input id="modalEmailRecipient" type="email" placeholder="recipient@company.com" style="flex:1;min-width:180px;border:1px solid #1e2a3f;border-radius:7px;padding:8px 10px;font-size:12px;background:#090f1a;color:#f8fafc;" />
+          <select id="modalEmailEvent" style="border:1px solid #1e2a3f;border-radius:7px;padding:8px 10px;font-size:12px;background:#090f1a;color:#f8fafc;">
+            <option value="resolution_draft">Resolution draft</option>
+            <option value="escalated">Escalation notice</option>
+            <option value="status_update">Status update</option>
+            <option value="ticket_received">Ticket received</option>
+          </select>
+          <button class="primary-button" id="modalSendEmail">✉ Send email</button>
+        </div>
+      </section>
+      <p class="disclaimer">Model outputs are advisory. Review predictions and generated instructions before responding or making operational changes.</p>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
